@@ -1348,10 +1348,47 @@
         <div class="footer-links"><button type="button" onclick="switchView('sobre-sgb')">Sobre SGB</button><button type="button" onclick="switchView('reglas')">Reglas de la comunidad</button><button type="button" onclick="openSettings()">Ajustes de apariencia</button></div>
     </footer>
 
+    <script>
+    (() => {
+      const errors = [];
+      let panel;
+      function show(message) {
+        errors.push(String(message));
+        if (!panel) {
+          panel = document.createElement('div');
+          panel.id = 'sgb-diagnostic-panel';
+          panel.style.cssText = 'position:fixed;z-index:2147483647;left:10px;right:10px;bottom:10px;max-height:55vh;overflow:auto;background:#24151d;color:#fff;border:2px solid #e8c65a;border-radius:12px;padding:14px;font:14px/1.45 system-ui;box-shadow:0 5px 30px #000';
+          document.body.appendChild(panel);
+        }
+        panel.innerHTML = '<strong>Diagnóstico de Secret Garden BL</strong><p style="margin:8px 0">Se detectó un error que puede impedir que funcionen los botones:</p><pre id="sgb-diagnostic-text" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffe6b5"></pre><button id="sgb-copy-error" style="padding:9px 12px;margin:8px 6px 0 0">Copiar error</button><button id="sgb-close-error" style="padding:9px 12px;margin-top:8px">Cerrar</button>';
+        panel.querySelector('#sgb-diagnostic-text').textContent = errors.join('\n\n');
+        panel.querySelector('#sgb-copy-error').onclick = async () => {
+          try { await navigator.clipboard.writeText(errors.join('\n\n')); alert('Error copiado. Pégalo aquí en el chat.'); }
+          catch (_) { prompt('Copia este error y pégalo aquí:', errors.join('\n\n')); }
+        };
+        panel.querySelector('#sgb-close-error').onclick = () => panel.remove();
+      }
+      window.addEventListener('error', event => {
+        const detail = event.message || (event.target && (event.target.src || event.target.href)) || 'Error al cargar un recurso';
+        show(detail + (event.filename ? '\nArchivo: ' + event.filename : '') + (event.lineno ? '\nLínea: ' + event.lineno : ''));
+      }, true);
+      window.addEventListener('unhandledrejection', event => {
+        const reason = event.reason;
+        show('Promesa rechazada: ' + (reason && (reason.stack || reason.message) || String(reason)));
+      });
+      window.__SGB_DIAGNOSTIC__ = { started: false };
+      setTimeout(() => {
+        if (!window.__SGB_DIAGNOSTIC__.started) {
+          show('El módulo principal de Secret Garden BL no llegó a iniciarse. Posible fallo al descargar o importar Firebase.');
+        }
+      }, 8000);
+    })();
+    </script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { getFirestore, collection, addDoc, doc, deleteDoc, updateDoc, query, where, orderBy, increment, getDoc, getDocs, setDoc, serverTimestamp, arrayUnion, onSnapshot, runTransaction, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        window.__SGB_DIAGNOSTIC__.started = true;
 
         const firebaseConfig = {
           apiKey: "AIzaSyC79kLchfvUFYwM74jK_ChGjKL2aXvNpsI",
@@ -1774,7 +1811,4 @@
         const rankBadgesByEmail = new Map();
         const rankBadgesByUid = new Map();
         let activeProfileEmailForBadges = '';
-        const BADGE_IMAGES = {"posts_1":"data:image/jpeg;base64,...", ...}; // (continúa el código tal como está en el archivo original)
-    </script>
-</body>
-</html>
+        const BADGE_IMAGES = {"posts_1":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/...","posts_2":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/...","posts_3":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/...","comments_1":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/...","comments_2":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/...","comments_3":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/...pdwzjBoz7Ua
